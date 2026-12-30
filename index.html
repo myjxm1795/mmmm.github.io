@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>喵 · 密语</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:#0d0d12;display:flex;align-items:center;justify-content:center;font-family:'Courier New',monospace;overflow:hidden;position:relative;padding:1rem}
+.cat-border{position:fixed;inset:0;pointer-events:none;z-index:1}
+.meow{position:absolute;color:#2a2a35;font-size:1rem;user-select:none;animation:ms .9s infinite ease-in-out}
+@keyframes ms{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(1px,-1px) rotate(-2deg)}50%{transform:translate(-1px,1px) rotate(2deg)}75%{transform:translate(1px,1px) rotate(-1deg)}}
+.meow.key{color:#f0c674;font-size:1.3rem;font-weight:bold;animation:ks .6s infinite ease-in-out;text-shadow:0 0 8px rgba(240,198,116,.6)}
+@keyframes ks{0%,100%{transform:translate(0,0) rotate(0) scale(1)}25%{transform:translate(2px,-2px) rotate(-4deg) scale(1.08)}50%{transform:translate(-2px,2px) rotate(4deg) scale(1.08)}75%{transform:translate(2px,2px) rotate(-2deg) scale(1)}}
+.escape-link{position:fixed;top:16px;right:20px;z-index:20;color:#5b9bd5;font-size:.8rem;opacity:.85;cursor:pointer;font-family:inherit;background:none;border:none;border-bottom:1px dashed rgba(91,155,213,.4);padding-bottom:1px;transition:.2s}
+.escape-link:hover{color:#7ab8f0;opacity:1}
+.card{position:relative;z-index:10;background:rgba(18,18,24,.92);border:1px solid #2a2a35;border-radius:16px;padding:2rem 2rem;max-width:520px;width:90%;text-align:center;box-shadow:0 0 40px rgba(0,0,0,.6);transition:.3s}
+.card.shake{animation:cs .4s ease}
+@keyframes cs{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}.title{color:#e8e8f0;font-size:1rem;letter-spacing:2px;margin-bottom:1.4rem}
+.title .accent{color:#f0c674}
+.input-wrap{display:flex;gap:.6rem;justify-content:center;margin-bottom:.9rem}
+input{background:#18181f;border:1px solid #33333f;border-radius:8px;padding:.65rem .9rem;color:#f0c674;font-family:inherit;font-size:1rem;letter-spacing:4px;text-align:center;width:150px;outline:none;transition:.2s}
+input:focus{border-color:#f0c674;box-shadow:0 0 12px rgba(240,198,116,.2)}
+input::placeholder{color:#44444f;letter-spacing:1px;font-size:.82rem}
+button{background:#f0c674;border:none;border-radius:8px;padding:.65rem 1.1rem;color:#0d0d12;font-family:inherit;font-size:.9rem;font-weight:bold;cursor:pointer;transition:.2s;letter-spacing:1px}
+button:hover{background:#ffd98a;box-shadow:0 0 16px rgba(240,198,116,.4)}
+.hint{color:#6b6b7a;font-size:.8rem;min-height:1.3em;transition:.3s}
+.hint.error{color:#e07a6a}
+.hint.success{color:#7ad6a0}
+.blessing{display:none;margin-top:1.2rem;padding-top:1.2rem;border-top:1px dashed #2a2a35;animation:fi .8s ease}
+.blessing.show{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.blessing p{color:#c8c8d4;font-size:.92rem;line-height:1.75;margin-bottom:.5rem;word-break:break-word}
+.grey{color:#7a7a8a}
+.unlocked .input-wrap,.unlocked .hint{display:none}
+.unlocked .title{color:#7ad6a0}.noticed{display:none;margin-top:1rem;text-align:center;line-height:1.7;font-size:.85rem;color:#f0c674;text-shadow:0 0 12px rgba(240,198,116,.35)}
+.noticed.show{display:block}
+.noticed .line{display:block}
+.noticed .cake{font-size:1.6rem;line-height:1;margin-bottom:.2rem;display:block}
+.noticed a{color:#f0c674;text-decoration:none;border-bottom:1px dashed rgba(240,198,116,.6);word-break:break-all;display:inline-block;margin-top:.3rem}
+.noticed a:hover{color:#ffd98a;border-bottom-color:#ffd98a}
+.giveup{display:none;position:fixed;inset:0;z-index:50;background:rgba(8,8,12,.96);align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:2rem}
+.giveup.show{display:flex}
+.giveup .line1{color:#e8e8f0;font-size:1.05rem;letter-spacing:1.5px;margin-bottom:1rem}
+.giveup .line2{color:#f0c674;font-size:1.4rem;font-weight:bold;letter-spacing:2px;text-shadow:0 0 20px rgba(240,198,116,.4)}
+.giveup .arrow{margin-top:2rem;font-size:1.4rem;color:#f0c674;animation:ab 1.2s infinite ease-in-out;cursor:pointer;user-select:none}
+@keyframes ab{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(6px);opacity:1}}
+@media(max-width:480px){.card{padding:1.6rem 1.2rem}.meow{font-size:.85rem}.meow.key{font-size:1.05rem}input{width:110px;font-size:.9rem}.escape-link{top:10px;right:12px;font-size:.7rem}.blessing p{font-size:.82rem}.noticed{font-size:.78rem}.giveup .line2{font-size:1.15rem}}
+</style>
+</head><body>
+<div class="cat-border" id="catBorder"></div>
+<button class="escape-link" id="escapeBtn">我真的找不到啊</button>
+<div class="card" id="card">
+  <div class="title"><span class="accent">🐾</span> 请输入一个四字密语 <span class="accent">🐾</span></div>
+  <div class="input-wrap">
+    <input type="text" id="codeInput" maxlength="4" placeholder="4 位" autocomplete="off">
+    <button id="submitBtn">确认</button>
+  </div>
+  <div class="hint" id="hint">提示：密语藏在本页面某个字的开头字母里</div>
+  <div class="blessing" id="blessing">
+    <p>
+      简白，生日快乐！<br>今天是你的 14 岁生日。<br><br>
+      其实我关注过你。<br>
+      你很喜欢吃塔斯汀汉堡，<br>打字的时候习惯把标点换成空格。<br><br>
+      虽然你的记忆力不太好，<br>但我觉得这不影响你厉害。<br>
+      你画画真的很好看，特别厉害。<br>
+      <span class="grey">之所以我在这里做网址，是因为我真的有点懒画画了。</span><br><br>
+      又长大了一岁，压力肯定会变大，但是<br>
+      不用着急变成谁，<br>做你自己就挺好了。<br><br>
+      今天虽然是情人节，但更重要的是你的生日。<br>生日快乐，简白！
+    </p>
+  </div>
+  <div class="noticed" id="noticed">
+    <span class="line">咦，你居然注意到我了。</span>
+    <span class="line">如果你愿意的话，我做了一个小游戏，可以找我要网址。</span>
+    <span class="cake">🎂</span>
+  </div>
+</div>
+<div class="giveup" id="giveup">
+  <div class="line1">啊，居然没有思考出来吗？</div>
+  <div class="line2">算了，你进去吧。</div>
+  <div class="arrow" id="giveupArrow">↓</div>
+</div><script>
+(function(){
+const border=document.getElementById('catBorder'),input=document.getElementById('codeInput'),btn=document.getElementById('submitBtn'),hint=document.getElementById('hint'),card=document.getElementById('card'),blessing=document.getElementById('blessing'),escapeBtn=document.getElementById('escapeBtn'),noticed=document.getElementById('noticed'),giveup=document.getElementById('giveup'),giveupArrow=document.getElementById('giveupArrow');
+const spacing=28,margin=16;
+function gen(){
+  const w=innerWidth,h=innerHeight,pos=[];
+  for(let x=margin;x<w-margin;x+=spacing)pos.push({x,y:margin});
+  for(let x=margin;x<w-margin;x+=spacing)pos.push({x,y:h-margin});
+  for(let y=margin+spacing;y<h-margin-spacing;y+=spacing)pos.push({x:margin,y});
+  for(let y=margin+spacing;y<h-margin-spacing;y+=spacing)pos.push({x:w-margin,y});
+  const q=[[],[],[],[]];
+  pos.forEach(p=>q[(p.y<h/2?0:2)+(p.x<w/2?0:1)].push(p));
+  const keys=q.map(a=>a[Math.floor(Math.random()*a.length)]).filter(Boolean);
+  pos.forEach(p=>{
+    const e=document.createElement('div');
+    e.className='meow';e.textContent='喵';
+    e.style.left=p.x+'px';e.style.top=p.y+'px';
+    e.style.animationDelay=(Math.random()*.9)+'s';
+    if(keys.some(k=>k.x===p.x&&k.y===p.y)){e.classList.add('key');e.style.animationDelay=(Math.random()*.3)+'s'}
+    border.appendChild(e);
+  });
+}
+function rebuild(){border.innerHTML='';gen()}
+rebuild();
+let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(rebuild,200)});
+function unlock(){
+  hint.textContent='解锁成功。';hint.className='hint success';
+  card.classList.add('unlocked');blessing.classList.add('show');
+  noticed.classList.add('show');
+  escapeBtn.style.display='none';
+  input.disabled=true;btn.disabled=true;btn.style.opacity='.4';
+}
+function check(){
+  const v=input.value.trim().toLowerCase();
+  if(v==='mmmm'){unlock()}
+  else{
+    hint.textContent='不对。再找找那四个喵。';hint.className='hint error';
+    card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
+    input.value='';input.focus();
+  }
+}
+btn.addEventListener('click',check);
+input.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+escapeBtn.addEventListener('click',()=>{giveup.classList.add('show')});
+giveupArrow.addEventListener('click',()=>{
+  giveup.classList.remove('show');
+  unlock();
+});
+input.focus();
+})();
+</script>
+</body>
+</html>
